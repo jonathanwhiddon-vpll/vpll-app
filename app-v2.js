@@ -2101,7 +2101,7 @@ function renderTicker(forceRestart = false) {
   if (!tickerData || tickerData.length === 0) {
     html = `
       <div class="ticker-item">
-        🍂 <span class="no-scores">Fields are closed.            Registration is open!</span>
+        🍂 <span class="no-scores">Registration is open! All fields are closed.</span>
     </div>
     `;
   } else {

@@ -563,6 +563,104 @@ main {
     transform: translateX(-50%);
   }
 }
+/* -----------------------------------------
+   UPCOMING EVENTS BANNER CAROUSEL
+------------------------------------------ */
 
+.events-carousel {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.events-viewport {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f5f7fa;
+  touch-action: pan-y;
+}
+
+.events-track {
+  display: flex;
+  transition: transform 0.4s ease-in-out;
+}
+
+.events-slide {
+  flex: 0 0 100%;
+  min-width: 0;
+  text-align: center;
+}
+
+.events-slide img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 65vh;
+  object-fit: contain;
+  border-radius: 12px;
+}
+
+.events-slide a {
+  display: block;
+  text-decoration: none;
+}
+
+.events-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: #0a192f;
+  text-align: center;
+  padding: 12px 8px;
+}
+
+.events-link {
+  display: block;
+  background: #0b2a52;
+  color: white;
+  padding: 14px;
+  margin-top: 10px;
+  border-radius: 10px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+}
+
+.events-dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 0;
+}
+
+.events-dot {
+  width: 9px;
+  height: 9px;
+  padding: 0;
+  border: none;
+  border-radius: 20px;
+  background: #c5ccd6;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.events-dot.active {
+  width: 24px;
+  background: #0b2a52;
+}
+
+.events-hint {
+  text-align: center;
+  font-size: 13px;
+  color: #777;
+  padding-bottom: 10px;
+}
+
+.events-empty {
+  padding: 30px 16px;
+  text-align: center;
+  color: #666;
+}
 
 

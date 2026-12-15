@@ -2132,7 +2132,7 @@ function renderTicker(forceRestart = false) {
   if (!tickerData || tickerData.length === 0) {
     html = `
       <div class="ticker-item">
-        🍂 <span class="no-scores">Registration is open! All fields are closed.</span>
+        🍂 <span class="no-scores">Registration is open! All fields are closed. Register for the VPHS Youth Winter Baseball Camp.</span>
     </div>
     `;
   } else {

@@ -962,6 +962,37 @@ async function renderHome() {
     </div>
   </button>
 </div>
+<div style="padding: 0 16px 18px 16px;">
+  <button
+    onclick="renderPage('events')"
+    style="
+      display:block;
+      width:100%;
+      text-align:center;
+      padding:16px 12px;
+      border-radius:12px;
+      font-weight:800;
+      font-size:17px;
+      border:1px solid #0b2a52;
+      background:#ffffff;
+      color:#0b2a52;
+      cursor:pointer;
+      box-shadow:0 3px 8px rgba(0,0,0,0.12);
+    "
+  >
+    📅 UPCOMING EVENTS
+    <div style="
+      font-size:13px;
+      font-weight:600;
+      margin-top:5px;
+    ">
+      Camps • Clinics • League Events
+    </div>
+    <div style="font-size:13px; margin-top:5px;">
+      View Upcoming Events →
+    </div>
+  </button>
+</div>
 <!-- 
 <div style="padding: 0 16px 18px 16px;">
   <button

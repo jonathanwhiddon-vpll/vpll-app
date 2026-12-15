@@ -355,7 +355,10 @@ async function loadScheduleFromApi() {
       const response = await fetch(url, { cache: "no-cache" });
       const csvText = await response.text();
 
-      const rows = Papa.parse(csvText, { header: true }).data;
+     const rows = Papa.parse(csvText, {
+  header: true,
+  skipEmptyLines: "greedy"
+}).data;
 
       const parsed = rows.map(item => {
         const division = div;

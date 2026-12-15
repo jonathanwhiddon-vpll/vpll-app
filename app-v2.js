@@ -2894,6 +2894,11 @@ function renderMore() {
       <div class="more-label">Field Map</div>
       </div>
   
+    <div class="more-card" data-target="events">
+      <div class="more-icon">📅</div>
+      <div class="more-label">Upcoming Events</div>
+    </div>
+
     <div class="more-card more-card-wide" data-target="enter-score">
       <div class="more-icon">📋✅</div>
       <div class="more-label">Enter Final Score</div>
@@ -2909,6 +2914,7 @@ function renderMore() {
       if (target === "teams") renderTeams();
       if (target === "resources") renderResources();
       if (target === "field-map") renderFieldMap();
+      if (target === "events") { renderPage("events"); return; }
       if (target === "tournaments") renderPage("tournaments");
       if (target === "toc-majors") {
   renderPdfPage("resources/toc_majors.pdf", "TOC Majors Bracket");
@@ -3075,11 +3081,13 @@ function renderPage(page) {
     } else {
       renderTicker(false);
     }
+  } else if (page === "events") {
+    renderUpcomingEvents();
   } else if (page === "more") {
     renderMore();
   }
 
-  setActiveNav(page);
+  setActiveNav(page === "events" ? "more" : page);
 }
 
 // refresh scores if stale (and refresh UI when returning to app)
@@ -3253,3 +3261,88 @@ document.addEventListener("DOMContentLoaded", () => {
 /* --------------------------------------------------
    END OF FILE
 -------------------------------------------------- */
+
+// UPCOMING EVENTS — Google Sheets banner carousel
+const EVENTS_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vS5YELgRFF-Ui9-t68hK0FcXcjf4_oWO3aJh8Hh3VylDU4OsbGS5Nn5Lad5FZQDK3exbBu5C3UjLAuO/pub?gid=450653844&single=true&output=csv";
+
+function eventsDateKey(value) {
+  const s = String(value || "").trim();
+  if (!s) return "9999-12-31";
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+  let y, mo, d;
+  if (m) [, y, mo, d] = m;
+  else {
+    m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (!m) return "";
+    [, mo, d, y] = m;
+  }
+  const date = new Date(Date.UTC(+y, +mo - 1, +d));
+  if (date.getUTCFullYear() !== +y || date.getUTCMonth() !== +mo - 1 || date.getUTCDate() !== +d) return "";
+  return date.toISOString().slice(0, 10);
+}
+function eventsHttps(value) {
+  try { const u = new URL(String(value || "").trim()); return u.protocol === "https:" ? u.href : ""; }
+  catch { return ""; }
+}
+async function renderUpcomingEvents() {
+  const root = getPageRoot();
+  if (!root) return;
+  root.innerHTML = `<section class="card"><div class="card-header"><button onclick="renderPage('more')">← Back</button><div class="card-title">Upcoming Events</div></div><div class="events-carousel"><div class="events-empty">Loading events…</div></div></section>`;
+  const host = root.querySelector('.events-carousel');
+  applyPageTransition();
+  let index = 0, timer, busy = false, signature = "";
+  const alive = () => host.isConnected && currentPage === 'events';
+  function draw(rows) {
+    host.replaceChildren();
+    if (!rows.length) { host.innerHTML = '<div class="events-empty">No upcoming events at this time. Check back soon!</div>'; return; }
+    index = Math.min(index, rows.length - 1);
+    const viewport = document.createElement('div'); viewport.className = 'events-viewport';
+    const track = document.createElement('div'); track.className = 'events-track';
+    const dots = document.createElement('div'); dots.className = 'events-dots';
+    function show(n) {
+      index = (n + rows.length) % rows.length;
+      track.style.transform = `translateX(-${index * 100}%)`;
+      [...dots.children].forEach((dot,i) => { dot.classList.toggle('active', i === index); dot.setAttribute('aria-pressed', String(i === index)); });
+      [...track.children].forEach((slide,i) => { slide.inert = i !== index; slide.setAttribute('aria-hidden', String(i !== index)); });
+    }
+    function restart() { clearInterval(timer); if (rows.length > 1) timer = setInterval(() => { if (!alive()) clearInterval(timer); else if (!document.hidden && !viewport.matches(':focus-within')) show(index+1); }, 5000); }
+    function link(url, cls) { const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; if (cls) a.className = cls; return a; }
+    rows.forEach((row,i) => {
+      const slide = document.createElement('div'); slide.className = 'events-slide';
+      const img = document.createElement('img'); img.src = row.image; img.alt = row.title; img.draggable = false;
+      if (row.link) { const a = link(row.link); a.append(img); slide.append(a); } else slide.append(img);
+      const title = document.createElement('div'); title.className = 'events-title'; title.textContent = row.title; slide.append(title);
+      if (row.link) { const a = link(row.link,'events-link'); a.textContent = 'More Information / Register ›'; slide.append(a); }
+      track.append(slide);
+      const dot = document.createElement('button'); dot.type = 'button'; dot.className = 'events-dot'; dot.setAttribute('aria-label', `Show event ${i+1}`); dot.onclick = () => { show(i); restart(); }; dots.append(dot);
+    });
+    viewport.append(track); host.append(viewport);
+    if (rows.length > 1) { host.append(dots); const hint = document.createElement('div'); hint.className = 'events-hint'; hint.textContent = 'Swipe to view more events'; host.append(hint); }
+    let start = null, suppressUntil = 0;
+    viewport.addEventListener('touchstart', e => { start = e.touches[0]; clearInterval(timer); }, {passive:true});
+    viewport.addEventListener('touchend', e => { if (start) { const end = e.changedTouches[0], dx = end.clientX-start.clientX, dy = end.clientY-start.clientY; if (Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) { show(index+(dx<0?1:-1)); suppressUntil=Date.now()+500; } } start=null; restart(); }, {passive:true});
+    viewport.addEventListener('touchcancel', () => { start=null; restart(); });
+    viewport.addEventListener('click', e => { if (Date.now()<suppressUntil) { e.preventDefault(); e.stopPropagation(); } }, true);
+    show(index); restart();
+  }
+  async function refresh() {
+    if (!alive() || busy) return;
+    busy = true;
+    try {
+      const response = await fetch(EVENTS_CSV_URL, {cache:'no-store'});
+      if (!response.ok) throw new Error('Banner CSV unavailable');
+      const parsed = Papa.parse(await response.text(), {header:true,skipEmptyLines:true,transformHeader:h=>h.trim()});
+      if (!parsed.meta.fields?.includes('ImageURL')) throw new Error('Banner CSV headers missing');
+      const today = new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+      const part = t => today.find(p=>p.type===t).value;
+      const key = `${part('year')}-${part('month')}-${part('day')}`;
+      const rows = parsed.data.filter(r=>['true','yes','1'].includes(norm(r.Active)) && eventsDateKey(r.ExpirationDate)>=key).map(r=>({title:String(r.Title||'Upcoming Event').trim(),image:eventsHttps(r.ImageURL),link:eventsHttps(r.LinkURL)})).filter(r=>r.image);
+      if (!alive()) return;
+      const next = JSON.stringify(rows);
+      if (next !== signature) { clearInterval(timer); signature=next; draw(rows); }
+    } catch(err) { if (alive() && !signature) host.innerHTML='<div class="events-empty">Unable to load events. Please try again shortly.</div>'; console.warn(err); }
+    finally { busy=false; }
+  }
+  const refreshTimer = setInterval(() => { if (!alive()) { clearInterval(refreshTimer); clearInterval(timer); } else if (!document.hidden) refresh(); }, 60000);
+  await refresh();
+}

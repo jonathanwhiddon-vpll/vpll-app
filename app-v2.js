@@ -2559,6 +2559,11 @@ function renderResources() {
   </a>
 </li>
 <li>
+  <a href="https://www.instagram.com/villa_park_little_league/" target="_blank" rel="noopener noreferrer">
+    📸 Follow VPLL on Instagram
+  </a>
+</li>
+<li>
   <a href="#" onclick="renderPdfPage('resources/volunteer_list.pdf','Volunteer List'); return false;">
     🙋 Volunteer List
   </a>
